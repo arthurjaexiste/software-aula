@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Versão da release (ex: v1.0.0)'
+        description: 'Release version (e.g. v1.0.0)'
         required: true
         type: string
 
@@ -71,6 +71,9 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
             Copy-Item "README.md" -Destination $stage
+            if (Test-Path "README.pt-BR.md") {
+              Copy-Item "README.pt-BR.md" -Destination $stage
+            }
 
             if ($arch -eq "amd64") {
               Copy-Item $exePath -Destination (Join-Path $dist "aulawin-$env:VERSION-windows-amd64.exe")
@@ -87,13 +90,104 @@ jobs:
           }
           $checksums | Set-Content -Path (Join-Path $dist "SHA256SUMS.txt") -Encoding ascii
 
+      - name: Generate Release Notes from Git History
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          $dist = Join-Path (Get-Location) "dist"
+          $notesPath = Join-Path $dist "RELEASE_NOTES.md"
+
+          # Find the previous version tag before this commit/tag
+          $prevTag = ""
+          $allTags = @(git tag --merged HEAD --list 'v*' --sort=-version:refname)
+          foreach ($t in $allTags) {
+            if ($t -ne $env:VERSION) {
+              $prevTag = $t.Trim()
+              break
+            }
+          }
+
+          if ($prevTag) {
+            $range = "$prevTag..HEAD"
+          } else {
+            $range = "HEAD"
+          }
+
+          $rawCommits = @(git log $range --no-merges --pretty=format:"%h`t%s")
+
+          $features = [System.Collections.Generic.List[string]]::new()
+          $fixes    = [System.Collections.Generic.List[string]]::new()
+          $other    = [System.Collections.Generic.List[string]]::new()
+
+          foreach ($line in $rawCommits) {
+            if ([string]::IsNullOrWhiteSpace($line)) { continue }
+            $parts = $line -split "`t", 2
+            if ($parts.Count -lt 2) { continue }
+            $sha = $parts[0]
+            $msg = $parts[1].Trim()
+            $shaLink = "[``$sha``](https://github.com/$env:REPO/commit/$sha)"
+
+            if ($msg -match '^(feat)(\([^)]+\))?!?:\s*(.+)$') {
+              $features.Add("- $($Matches[3]) ($shaLink)")
+            } elseif ($msg -match '^(fix)(\([^)]+\))?!?:\s*(.+)$') {
+              $fixes.Add("- $($Matches[3]) ($shaLink)")
+            } elseif ($msg -match '^[a-z]+(\([^)]+\))?!?:\s*(.+)$') {
+              $other.Add("- $($Matches[2]) ($shaLink)")
+            } else {
+              $other.Add("- $msg ($shaLink)")
+            }
+          }
+
+          $sb = [System.Text.StringBuilder]::new()
+          if ($prevTag) {
+            [void]$sb.AppendLine("## What's Changed ($prevTag → $env:VERSION)")
+          } else {
+            [void]$sb.AppendLine("## What's Changed ($env:VERSION)")
+          }
+          [void]$sb.AppendLine()
+
+          if ($features.Count -gt 0) {
+            [void]$sb.AppendLine("### New Features")
+            foreach ($item in $features) { [void]$sb.AppendLine($item) }
+            [void]$sb.AppendLine()
+          }
+          if ($fixes.Count -gt 0) {
+            [void]$sb.AppendLine("### Bug Fixes")
+            foreach ($item in $fixes) { [void]$sb.AppendLine($item) }
+            [void]$sb.AppendLine()
+          }
+          if ($other.Count -gt 0) {
+            [void]$sb.AppendLine("### Improvements & Maintenance")
+            foreach ($item in $other) { [void]$sb.AppendLine($item) }
+            [void]$sb.AppendLine()
+          }
+          if ($features.Count -eq 0 -and $fixes.Count -eq 0 -and $other.Count -eq 0) {
+            [void]$sb.AppendLine("- Maintenance release.")
+            [void]$sb.AppendLine()
+          }
+
+          [void]$sb.AppendLine("### Quick Start (PowerShell)")
+          [void]$sb.AppendLine('```powershell')
+          [void]$sb.AppendLine("irm https://raw.githubusercontent.com/$env:REPO/main/run.ps1 | iex")
+          [void]$sb.AppendLine('```')
+          [void]$sb.AppendLine()
+
+          if ($prevTag) {
+            [void]$sb.AppendLine("**Full Changelog:** https://github.com/$env:REPO/compare/$prevTag...$env:VERSION")
+          }
+
+          $sb.ToString() | Set-Content -Path $notesPath -Encoding utf8
+          Get-Content $notesPath
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.version }}
           name: AULA WIN ${{ steps.meta.outputs.version }}
           prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
-          generate_release_notes: true
+          body_path: dist/RELEASE_NOTES.md
           files: |
             dist/aulawin-*.exe
             dist/aulawin-*.zip

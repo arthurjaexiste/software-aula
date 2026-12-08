@@ -2,47 +2,50 @@
 
 # AULA WIN
 
-Configurador nativo e offline para teclados magnéticos AULA (Hall Effect) no Windows.
+Native, offline Windows configurator for AULA Hall Effect magnetic keyboards.
 
-[![Release](https://img.shields.io/github/v/release/arthurjaexiste/software-aula?style=flat-square&color=ea6a1f&label=vers%C3%A3o)](https://github.com/arthurjaexiste/software-aula/releases/latest)
+[![English](https://img.shields.io/badge/Language-English-ea6a1f?style=for-the-badge)](README.md)
+[![Português (BR)](https://img.shields.io/badge/Idioma-Portugu%C3%AAs%20(BR)-27272a?style=for-the-badge)](README.pt-BR.md)
+
+[![Release](https://img.shields.io/github/v/release/arthurjaexiste/software-aula?style=flat-square&color=ea6a1f&label=version)](https://github.com/arthurjaexiste/software-aula/releases/latest)
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011-18181b?style=flat-square)](https://github.com/arthurjaexiste/software-aula/releases/latest)
-[![Go](https://img.shields.io/badge/Go-100%25%20nativo-18181b?style=flat-square)](go.mod)
+[![Go](https://img.shields.io/badge/Go-100%25%20native-18181b?style=flat-square)](go.mod)
 
 </div>
 
 ---
 
-## Abrir com 1 comando (PowerShell)
+## Quick Start (1 PowerShell Command)
 
-Abra o **PowerShell** e cole:
+Open **PowerShell** and paste:
 
 ```powershell
 irm https://raw.githubusercontent.com/arthurjaexiste/software-aula/main/run.ps1 | iex
 ```
 
-O comando baixa automaticamente a versão mais recente das [Releases](https://github.com/arthurjaexiste/software-aula/releases/latest), valida o `SHA256`, salva em `%LOCALAPPDATA%\AULA-WIN` (atualizando só quando sair versão nova) e já abre a interface do app.
+This downloads the latest build from [Releases](https://github.com/arthurjaexiste/software-aula/releases/latest), verifies its `SHA256` checksum, caches it in `%LOCALAPPDATA%\AULA-WIN` (only re-downloading when a newer version is released), and opens the app window automatically.
 
-> Prefere baixar manualmente? Pegue o `aulawin.exe` direto na aba [**Releases**](https://github.com/arthurjaexiste/software-aula/releases/latest) e dê dois cliques.
+> Prefer a manual download? Grab `aulawin.exe` directly from [**Releases**](https://github.com/arthurjaexiste/software-aula/releases/latest) and double-click it.
 
 ---
 
-## O que dá para configurar
+## Features
 
-| Área | Recursos |
+| Area | Capabilities |
 | --- | --- |
-| **Teclas & Gatilho** | Ponto de atuação por tecla com medidor visual, perfis rápidos (*FPS*, *Equilibrado*, *Digitação*), **Rapid Trigger** (unificado ou apertar/soltar separado), **Zona Morta (Deadzone)** e testador de curso ao vivo. |
-| **Iluminação** | Efeitos RGB gerais, luz lateral (quando disponível), seletor de cores e pintura individual por tecla (*Slot 1* e *Slot 2*). |
-| **Teclado** | Taxa de resposta (**1000 / 2000 / 4000 / 8000 Hz**), bloqueio de atalhos em jogo (*WinLock*), N-Key / 6-Key Rollover e troca de perfis onboard (`1–5`). |
-| **Idiomas** | Troca instantânea na aba **Idioma**: Português (BR), English, Español, Français e 简体中文. |
+| **Keys & Trigger** | Per-key actuation point with live travel visualizer, quick presets (*Competitive FPS*, *Balanced*, *Typing*), **Rapid Trigger** (unified or separate press/release), **Deadzone** (top/bottom), and live key depth tester. |
+| **Lighting** | Global RGB effects, side strip lighting (when supported), color picker & swatches, and per-key custom lighting (*Slot 1* and *Slot 2*). |
+| **Keyboard** | Polling rate (**1000 / 2000 / 4000 / 8000 Hz**), Game Mode shortcut lock (*WinLock*), N-Key / 6-Key Rollover, and onboard profile switching (`1–5`). |
+| **Languages** | Dedicated **Language** tab with instant switching: English, Português (BR), Español, Français, and 简体中文. |
 
-Compatível com **AULA WIN 60 HE**, **WIN 68 HE**, **KP-TE153** e modelos da mesma linha via USB HID nativo do Windows (sem precisar de navegador com WebHID nem serviço em segundo plano).
+Compatible with **AULA WIN 60 HE**, **WIN 68 HE**, **KP-TE153**, and compatible Hall Effect models over native Windows USB HID (no WebHID browser or background service required).
 
 ---
 
 <details>
-<summary><strong>Uso pelo terminal (CLI)</strong></summary>
+<summary><strong>Command-Line Interface (CLI)</strong></summary>
 
-O mesmo `aulawin.exe` também funciona como CLI:
+The same `aulawin.exe` binary also includes a full CLI:
 
 ```powershell
 .\aulawin.exe list
@@ -58,28 +61,28 @@ O mesmo `aulawin.exe` também funciona como CLI:
 </details>
 
 <details>
-<summary><strong>Compilar do código-fonte & publicar novas versões</strong></summary>
+<summary><strong>Build from Source & Automated Releases</strong></summary>
 
-### Compilar localmente
+### Build locally
 
 ```powershell
 go test ./...
 go build -ldflags="-s -w -X main.Version=dev" -o aulawin.exe .
 ```
 
-### Publicar uma nova Release automática
+### Publishing a new release
 
-Basta criar e enviar uma tag começando com `v`:
+Push any tag starting with `v`:
 
 ```powershell
 git tag v1.0.0
 git push origin v1.0.0
 ```
 
-O workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) roda os testes, compila para Windows (`amd64` e `arm64`), gera o `SHA256SUMS.txt` e publica a Release automaticamente.
+The [`.github/workflows/release.yml`](.github/workflows/release.yml) workflow automatically runs tests, builds Windows (`amd64` and `arm64`) binaries, generates `SHA256SUMS.txt`, builds a categorized changelog comparing the previous tag to the new one, and publishes the GitHub Release.
 
-### Documentação do protocolo
+### Protocol documentation
 
-A especificação do protocolo HID levantada na engenharia reversa está em [`docs/protocol.md`](docs/protocol.md).
+Reverse-engineered HID protocol notes are available in [`docs/protocol.md`](docs/protocol.md).
 
 </details>
