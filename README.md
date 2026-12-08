@@ -61,28 +61,11 @@ The same `aulawin.exe` binary also includes a full CLI:
 </details>
 
 <details>
-<summary><strong>Build from Source & Automated Releases</strong></summary>
-
-### Build locally
+<summary><strong>Build from Source</strong></summary>
 
 ```powershell
 go test ./...
 go build -ldflags="-s -w -X main.Version=dev" -o aulawin.exe .
 ```
-
-### Publishing a new release
-
-Push any tag starting with `v`:
-
-```powershell
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-The [`.github/workflows/release.yml`](.github/workflows/release.yml) workflow automatically runs tests, builds Windows (`amd64` and `arm64`) binaries, generates `SHA256SUMS.txt`, builds a categorized changelog comparing the previous tag to the new one, and publishes the GitHub Release.
-
-### Protocol documentation
-
-Reverse-engineered HID protocol notes are available in [`docs/protocol.md`](docs/protocol.md).
 
 </details>

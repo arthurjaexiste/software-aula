@@ -61,28 +61,11 @@ O mesmo `aulawin.exe` também funciona como CLI:
 </details>
 
 <details>
-<summary><strong>Compilar do código-fonte & publicar novas versões</strong></summary>
-
-### Compilar localmente
+<summary><strong>Compilar do código-fonte</strong></summary>
 
 ```powershell
 go test ./...
 go build -ldflags="-s -w -X main.Version=dev" -o aulawin.exe .
 ```
-
-### Publicar uma nova Release automática
-
-Basta criar e enviar uma tag começando com `v`:
-
-```powershell
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-O workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) roda os testes, compila para Windows (`amd64` e `arm64`), gera o `SHA256SUMS.txt`, monta automaticamente o resumo das mudanças entre a versão anterior e a nova e publica a Release no GitHub.
-
-### Documentação do protocolo
-
-A especificação do protocolo HID levantada na engenharia reversa está em [`docs/protocol.md`](docs/protocol.md).
 
 </details>
