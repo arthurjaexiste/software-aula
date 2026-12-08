@@ -12,9 +12,9 @@ import (
 	"strings"
 	"syscall"
 
-	"aulawin/internal/layouts"
-	"aulawin/internal/protocol"
-	"aulawin/internal/server"
+	"github.com/arthurjaexiste/software-aula/internal/layouts"
+	"github.com/arthurjaexiste/software-aula/internal/protocol"
+	"github.com/arthurjaexiste/software-aula/internal/server"
 )
 
 // Version is set at build time via -ldflags "-X main.Version=v1.0.0".

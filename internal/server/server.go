@@ -14,10 +14,10 @@ import (
 	"sync"
 	"time"
 
-	"aulawin/internal/hid"
-	"aulawin/internal/layouts"
-	"aulawin/internal/protocol"
-	"aulawin/internal/ui"
+	"github.com/arthurjaexiste/software-aula/internal/hid"
+	"github.com/arthurjaexiste/software-aula/internal/layouts"
+	"github.com/arthurjaexiste/software-aula/internal/protocol"
+	"github.com/arthurjaexiste/software-aula/internal/ui"
 )
 
 type FullState struct {

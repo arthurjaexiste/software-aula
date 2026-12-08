@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"aulawin/internal/hid"
+	"github.com/arthurjaexiste/software-aula/internal/hid"
 )
 
 type waiter struct {

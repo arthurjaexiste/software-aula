@@ -28,7 +28,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: aulawin-go/go.mod
+          go-version-file: go.mod
 
       - name: Resolve version metadata
         id: meta
@@ -48,19 +48,17 @@ jobs:
           Write-Host "Building release $ver (prerelease=$isPre)"
 
       - name: Run tests
-        working-directory: aulawin-go
         shell: pwsh
         run: go test -v ./...
 
       - name: Build Windows binaries and archives
-        working-directory: aulawin-go
         shell: pwsh
         env:
           VERSION: ${{ steps.meta.outputs.version }}
           CGO_ENABLED: '0'
           GOOS: windows
         run: |
-          $dist = Join-Path (Resolve-Path ..) "dist"
+          $dist = Join-Path (Get-Location) "dist"
           New-Item -ItemType Directory -Force -Path $dist | Out-Null
 
           foreach ($arch in @("amd64", "arm64")) {

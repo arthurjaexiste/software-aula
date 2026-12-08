@@ -1,31 +1,85 @@
-# AULA WIN Controller
+<div align="center">
 
-Aplicativo nativo e offline para Windows para configurar teclados magnéticos AULA (WIN 60 HE, WIN 68 HE, KP-TE153 e modelos compatíveis), escrito em Go puro (`CGO_ENABLED=0`) usando a API HID nativa do Windows.
+# AULA WIN
 
-## Recursos
+Configurador nativo e offline para teclados magnéticos AULA (Hall Effect) no Windows.
 
-- **Sensibilidade & Rapid Trigger**: ponto de atuação por tecla com visualização de curso, perfis rápidos (FPS, Equilibrado, Digitação), Rapid Trigger unificado ou independente e Zona Morta (Deadzone).
-- **Testador ao vivo**: leitura em tempo real da profundidade de acionamento de cada tecla.
-- **Iluminação RGB**: efeitos gerais, luz lateral (quando suportada) e pintura individual por tecla (Slot 1 e Slot 2).
-- **Teclado & Modo Jogo**: taxa de resposta (Polling Rate 1000–8000 Hz), bloqueio de atalhos (WinLock), N-Key / 6-Key Rollover e troca de perfis onboard.
-- **Multi-idioma**: aba dedicada de idiomas (`PT-BR`, `EN`, `ES`, `FR`, `ZH-CN`).
-- **CLI completa** embutida no mesmo executável (`list`, `info`, `light`, `trigger`, `deadband`, `profile`, `monitor`, `version`).
+[![Release](https://img.shields.io/github/v/release/arthurjaexiste/software-aula?style=flat-square&color=ea6a1f&label=vers%C3%A3o)](https://github.com/arthurjaexiste/software-aula/releases/latest)
+[![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011-18181b?style=flat-square)](https://github.com/arthurjaexiste/software-aula/releases/latest)
+[![Go](https://img.shields.io/badge/Go-100%25%20nativo-18181b?style=flat-square)](go.mod)
 
-## Como compilar localmente
+</div>
+
+---
+
+## Abrir com 1 comando (PowerShell)
+
+Abra o **PowerShell** e cole:
 
 ```powershell
-cd aulawin-go
+irm https://raw.githubusercontent.com/arthurjaexiste/software-aula/main/run.ps1 | iex
+```
+
+O comando baixa automaticamente a versão mais recente das [Releases](https://github.com/arthurjaexiste/software-aula/releases/latest), valida o `SHA256`, salva em `%LOCALAPPDATA%\AULA-WIN` (atualizando só quando sair versão nova) e já abre a interface do app.
+
+> Prefere baixar manualmente? Pegue o `aulawin.exe` direto na aba [**Releases**](https://github.com/arthurjaexiste/software-aula/releases/latest) e dê dois cliques.
+
+---
+
+## O que dá para configurar
+
+| Área | Recursos |
+| --- | --- |
+| **Teclas & Gatilho** | Ponto de atuação por tecla com medidor visual, perfis rápidos (*FPS*, *Equilibrado*, *Digitação*), **Rapid Trigger** (unificado ou apertar/soltar separado), **Zona Morta (Deadzone)** e testador de curso ao vivo. |
+| **Iluminação** | Efeitos RGB gerais, luz lateral (quando disponível), seletor de cores e pintura individual por tecla (*Slot 1* e *Slot 2*). |
+| **Teclado** | Taxa de resposta (**1000 / 2000 / 4000 / 8000 Hz**), bloqueio de atalhos em jogo (*WinLock*), N-Key / 6-Key Rollover e troca de perfis onboard (`1–5`). |
+| **Idiomas** | Troca instantânea na aba **Idioma**: Português (BR), English, Español, Français e 简体中文. |
+
+Compatível com **AULA WIN 60 HE**, **WIN 68 HE**, **KP-TE153** e modelos da mesma linha via USB HID nativo do Windows (sem precisar de navegador com WebHID nem serviço em segundo plano).
+
+---
+
+<details>
+<summary><strong>Uso pelo terminal (CLI)</strong></summary>
+
+O mesmo `aulawin.exe` também funciona como CLI:
+
+```powershell
+.\aulawin.exe list
+.\aulawin.exe info
+.\aulawin.exe trigger get -key wasd
+.\aulawin.exe trigger set -keys wasd -travel 0.2 -rt unified -press 0.15
+.\aulawin.exe deadband set -keys all -top 0.1 -bottom 0.1
+.\aulawin.exe light set -mode 0 -color "#ea6a1f" -rainbow false -brightness 4
+.\aulawin.exe profile set 0
+.\aulawin.exe monitor
+```
+
+</details>
+
+<details>
+<summary><strong>Compilar do código-fonte & publicar novas versões</strong></summary>
+
+### Compilar localmente
+
+```powershell
 go test ./...
 go build -ldflags="-s -w -X main.Version=dev" -o aulawin.exe .
 ```
 
-## Como publicar uma nova versão (Release automática)
+### Publicar uma nova Release automática
 
-Sempre que você criar e enviar uma tag começando com `v` (por exemplo `v1.0.0`), o workflow [release.yml](.github/workflows/release.yml) roda os testes, compila os executáveis para Windows (`amd64` e `arm64`), gera o `SHA256SUMS.txt` e publica a Release automaticamente no GitHub:
+Basta criar e enviar uma tag começando com `v`:
 
 ```powershell
 git tag v1.0.0
 git push origin v1.0.0
 ```
 
-Tags com sufixo (ex: `v1.0.0-beta.1`) são publicadas automaticamente como *Pre-release*. Também é possível disparar manualmente pela aba **Actions → Release → Run workflow**.
+O workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) roda os testes, compila para Windows (`amd64` e `arm64`), gera o `SHA256SUMS.txt` e publica a Release automaticamente.
+
+### Documentação do protocolo
+
+A especificação do protocolo HID levantada na engenharia reversa está em [`docs/protocol.md`](docs/protocol.md).
+
+</details>
