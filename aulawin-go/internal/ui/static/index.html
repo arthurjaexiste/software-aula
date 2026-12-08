@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AULA WIN</title>
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Native-style Top Chrome -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="status-dot" id="statusDot"></span>
+        <span class="brand-name">AULA WIN</span>
+        <span class="sep"></span>
+        <span class="device-label" id="deviceSubtitle" data-i18n="connecting">Procurando teclado...</span>
+      </div>
+
+      <nav class="nav" role="tablist">
+        <button class="nav-tab active" data-tab="trigger" role="tab" data-i18n="tabKeys">Teclas</button>
+        <button class="nav-tab" data-tab="rgb" role="tab" data-i18n="tabLighting">Luzes</button>
+        <button class="nav-tab" data-tab="device" role="tab" data-i18n="tabDevice">Teclado</button>
+        <button class="nav-tab" data-tab="language" role="tab">
+          <span data-i18n="tabLanguage">Idioma</span>
+          <span class="lang-tag" id="tabLangBadge">PT</span>
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="profile-bar" id="profileGroup">
+          <span class="profile-label" data-i18n="profile">Perfil</span>
+          <button class="profile-btn" data-profile="0">1</button>
+          <button class="profile-btn" data-profile="1">2</button>
+          <button class="profile-btn" data-profile="2">3</button>
+          <button class="profile-btn" data-profile="3">4</button>
+          <button class="profile-btn" data-profile="4">5</button>
+        </div>
+        <span class="meta-chip" id="modeBadge">USB</span>
+        <span class="meta-chip hidden" id="batteryBadge">100%</span>
+        <button class="btn btn-ghost btn-sm" id="btnReconnect" data-i18n="reconnect">Reconectar</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Disconnected Notice -->
+      <div class="notice hidden" id="errorBanner"></div>
+
+      <!-- Physical Keyboard Deck (visible on Keys & Lighting tabs) -->
+      <section class="deck" id="keyboardStage">
+        <div class="deck-bar">
+          <div class="deck-info">
+            <strong id="selectionCount" data-i18n="selectPrompt">Clique nas teclas abaixo para editar</strong>
+            <span class="muted-note" data-i18n="dragHint">Clique para marcar · Arraste para selecionar várias</span>
+          </div>
+          <div class="deck-actions">
+            <button class="btn btn-subtle btn-sm" id="btnSelectWASD" data-i18n="btnWASD">WASD</button>
+            <button class="btn btn-subtle btn-sm" id="btnSelectAll" data-i18n="btnAll">Todas</button>
+            <button class="btn btn-subtle btn-sm" id="btnInvertSel" data-i18n="btnInvert">Inverter</button>
+            <button class="btn btn-subtle btn-sm" id="btnClearSel" data-i18n="btnClear">Limpar</button>
+          </div>
+        </div>
+        <div class="kb-chassis" id="kbWrap">
+          <div class="kb-plate" id="kbCanvas"></div>
+          <div class="drag-rect hidden" id="dragRect"></div>
+        </div>
+      </section>
+
+      <!-- TAB 1: Keys & Sensitivity -->
+      <main class="panel active" id="panel-trigger">
+        <!-- Quick Presets Strip -->
+        <div class="preset-strip">
+          <span class="preset-label" data-i18n="presetsLabel">Perfis rápidos:</span>
+          <button class="preset-btn" data-preset="fps">
+            <span class="preset-name" data-i18n="presetFps">Competitivo (FPS)</span>
+            <span class="preset-sub" data-i18n="presetFpsSub">0.2 mm · RT ligado</span>
+          </button>
+          <button class="preset-btn" data-preset="balanced">
+            <span class="preset-name" data-i18n="presetBalanced">Equilibrado</span>
+            <span class="preset-sub" data-i18n="presetBalancedSub">1.0 mm · RT ligado</span>
+          </button>
+          <button class="preset-btn" data-preset="typing">
+            <span class="preset-name" data-i18n="presetTyping">Digitação</span>
+            <span class="preset-sub" data-i18n="presetTypingSub">2.0 mm · Sem RT</span>
+          </button>
+        </div>
+
+        <div class="cols-keys">
+          <!-- Main Sensitivity Column -->
+          <section class="box">
+            <div class="box-title" data-i18n="actuationTitle">Sensibilidade das Teclas</div>
+
+            <div class="actuation-layout">
+              <!-- Visual Switch Travel Ruler -->
+              <div class="switch-viz" aria-hidden="true">
+                <div class="viz-cap-label" data-i18n="diagramTop">Solta</div>
+                <div class="viz-rail" id="vizRail">
+                  <div class="viz-dz-top" id="vizDzTop"></div>
+                  <div class="viz-dz-bot" id="vizDzBot"></div>
+                  <div class="viz-live" id="vizLive"></div>
+                  <div class="viz-marker" id="vizMarker">
+                    <span class="viz-marker-tag" id="vizMarkerVal">1.20</span>
+                  </div>
+                </div>
+                <div class="viz-cap-label" data-i18n="diagramBottom">Fundo</div>
+              </div>
+
+              <!-- Controls -->
+              <div class="actuation-controls">
+                <div class="control">
+                  <div class="control-head">
+                    <label for="sliderTravel" data-i18n="actuationPoint">Ponto de Atuação</label>
+                    <output class="mono-val" id="valTravel">1.20 mm</output>
+                  </div>
+                  <p class="help-text" data-i18n="actuationHelp">Altura em que a tecla registra o clique. Menor = resposta mais rápida.</p>
+                  <input type="range" id="sliderTravel" min="1" max="340" step="1" value="120" />
+                  <div class="range-ticks">
+                    <span id="tickMin">0.1 mm</span>
+                    <span id="tickMax">3.4 mm</span>
+                  </div>
+                </div>
+
+                <div class="toggle-row">
+                  <div>
+                    <div class="toggle-title" data-i18n="rtTitle">Rapid Trigger</div>
+                    <div class="help-text" data-i18n="rtDesc">A tecla desativa assim que o dedo começa a subir — ideal para parar rápido em jogos.</div>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="chkRT" />
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+
+                <div class="toggle-row" id="rowSeparateRT">
+                  <div>
+                    <div class="toggle-title" data-i18n="rtSeparateTitle">Separar apertar e soltar</div>
+                    <div class="help-text" data-i18n="rtSeparateDesc">Usar sensibilidades diferentes ao pressionar e ao soltar.</div>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="chkSeparateRT" />
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+
+                <div class="control compact" id="fieldRT1">
+                  <div class="control-head">
+                    <label for="sliderRT1" id="lblRT1" data-i18n="rtUnifiedLabel">Sensibilidade (apertar e soltar)</label>
+                    <output class="mono-val" id="valRT1">0.30 mm</output>
+                  </div>
+                  <input type="range" id="sliderRT1" min="1" max="170" step="1" value="30" />
+                </div>
+
+                <div class="control compact hidden" id="fieldRT2">
+                  <div class="control-head">
+                    <label for="sliderRT2" data-i18n="rtReleaseLabel">Sensibilidade ao soltar</label>
+                    <output class="mono-val" id="valRT2">0.30 mm</output>
+                  </div>
+                  <input type="range" id="sliderRT2" min="1" max="170" step="1" value="30" />
+                </div>
+
+                <div class="action-row">
+                  <button class="btn btn-primary" id="btnApplyTrigger" data-i18n="applySelectFirst">Selecione teclas no teclado</button>
+                  <button class="btn btn-danger-subtle" id="btnResetTrigger" data-i18n="resetTriggers">Restaurar padrão</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Side Column: Deadzone + Live Tester -->
+          <div class="side-stack">
+            <section class="box" id="cardDeadband">
+              <div class="box-title" data-i18n="deadzoneTitle">Zona Morta (Deadzone)</div>
+              <p class="help-text" data-i18n="deadzoneHelp">Margem de segurança no topo e no fundo para evitar toques acidentais.</p>
+
+              <div class="control compact">
+                <div class="control-head">
+                  <label for="sliderDbTop" data-i18n="deadzoneTop">Margem superior (topo)</label>
+                  <output class="mono-val" id="valDbTop">0.10 mm</output>
+                </div>
+                <input type="range" id="sliderDbTop" min="0" max="100" step="1" value="10" />
+              </div>
+
+              <div class="control compact">
+                <div class="control-head">
+                  <label for="sliderDbBottom" data-i18n="deadzoneBottom">Margem inferior (fundo)</label>
+                  <output class="mono-val" id="valDbBottom">0.10 mm</output>
+                </div>
+                <input type="range" id="sliderDbBottom" min="0" max="100" step="1" value="10" />
+              </div>
+
+              <div class="action-row">
+                <button class="btn btn-subtle" id="btnApplyDeadband" data-i18n="applyDeadzone">Salvar zona morta</button>
+              </div>
+            </section>
+
+            <section class="box">
+              <div class="box-head">
+                <div class="box-title" data-i18n="testerTitle">Testar Teclas ao Vivo</div>
+                <button class="btn btn-subtle btn-sm" id="btnToggleMonitor" data-i18n="testerStart">Iniciar teste</button>
+              </div>
+              <p class="help-text" data-i18n="testerHelp">Veja em tempo real o quanto você aperta cada tecla.</p>
+
+              <div class="tester-readout">
+                <div class="tester-bar-wrap">
+                  <div class="tester-bar-fill" id="gaugeFill"></div>
+                </div>
+                <div class="tester-nums">
+                  <span class="tester-mm" id="monitorMM">0.00 mm</span>
+                  <span class="tester-key" id="monitorKey" data-i18n="testerIdle">Aperte qualquer tecla para testar</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <!-- TAB 2: Lighting -->
+      <main class="panel" id="panel-rgb">
+        <div class="cols-2">
+          <section class="box">
+            <div class="box-head">
+              <div class="box-title" data-i18n="lightTitle">Iluminação</div>
+              <div class="seg" id="lightZoneSeg">
+                <button class="seg-item active" data-side="0" data-i18n="zoneKeys">Teclas</button>
+                <button class="seg-item hidden" data-side="1" id="btnSideLightTab" data-i18n="zoneSide">Lateral</button>
+              </div>
+            </div>
+
+            <div class="toggle-row first">
+              <div>
+                <div class="toggle-title" data-i18n="lightPower">Luzes ligadas</div>
+                <div class="help-text" data-i18n="lightPowerDesc">Liga ou desliga os LEDs desta área.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="chkLightPower" checked />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="control">
+              <label for="selLightMode" data-i18n="lightEffect">Efeito</label>
+              <select id="selLightMode" class="select"></select>
+            </div>
+
+            <div class="cols-inline">
+              <div class="control compact">
+                <div class="control-head">
+                  <label for="sliderBright" data-i18n="lightBrightness">Brilho</label>
+                  <output class="mono-val" id="valBright">4</output>
+                </div>
+                <input type="range" id="sliderBright" min="0" max="4" step="1" value="4" />
+              </div>
+
+              <div class="control compact">
+                <div class="control-head">
+                  <label for="sliderSpeed" data-i18n="lightSpeed">Velocidade</label>
+                  <output class="mono-val" id="valSpeed">3</output>
+                </div>
+                <input type="range" id="sliderSpeed" min="0" max="4" step="1" value="3" />
+              </div>
+            </div>
+
+            <div class="control compact">
+              <label for="selDirection" data-i18n="lightDirection">Direção</label>
+              <select id="selDirection" class="select"></select>
+            </div>
+          </section>
+
+          <section class="box">
+            <div class="box-title" data-i18n="colorsTitle">Cores</div>
+
+            <div class="toggle-row first">
+              <div>
+                <div class="toggle-title" data-i18n="rainbowMode">Modo Arco-Íris</div>
+                <div class="help-text" data-i18n="rainbowDesc">Usa cores automáticas. Desligue para escolher sua cor.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="chkFullColor" />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="color-pickers">
+              <label class="color-item">
+                <input type="color" id="colorFg" value="#f97316" />
+                <span data-i18n="colorPrimary">Cor principal</span>
+              </label>
+              <label class="color-item">
+                <input type="color" id="colorBg" value="#000000" />
+                <span data-i18n="colorSecondary">Cor de fundo</span>
+              </label>
+            </div>
+
+            <div class="swatches" id="colorSwatches"></div>
+
+            <div id="customRgbSection" class="custom-rgb">
+              <div class="box-head">
+                <strong class="sub-heading" data-i18n="customTitle">Pintar por Tecla</strong>
+                <div class="seg" id="customSlotSeg">
+                  <button class="seg-item active" data-slot="0" data-i18n="customSlot1">Slot 1</button>
+                  <button class="seg-item" data-slot="1" data-i18n="customSlot2">Slot 2</button>
+                </div>
+              </div>
+              <p class="help-text" data-i18n="customDesc">1. Selecione as teclas no mapa acima. 2. Escolha a cor principal e clique em Pintar.</p>
+              <div class="action-row">
+                <button class="btn btn-primary" id="btnPaintKeys" data-i18n="btnPaintSelected">Pintar selecionadas</button>
+                <button class="btn btn-subtle" id="btnPaintAll" data-i18n="btnPaintAll">Pintar todas</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- TAB 3: Device & Performance -->
+      <main class="panel" id="panel-device">
+        <div class="cols-2">
+          <section class="box">
+            <div class="box-title" data-i18n="perfTitle">Desempenho e Modo Jogo</div>
+
+            <div class="control" id="pollRateSection">
+              <label data-i18n="pollRateTitle">Taxa de Resposta (Polling Rate)</label>
+              <p class="help-text" data-i18n="pollRateHelp">Frequência de envio ao PC. Valores maiores respondem mais rápido. O teclado reinicia rapidamente ao mudar.</p>
+              <div class="seg seg-wide" id="pollRateSeg">
+                <button class="seg-item" data-rate="1">1000 Hz</button>
+                <button class="seg-item" data-rate="2">2000 Hz</button>
+                <button class="seg-item" data-rate="4">4000 Hz</button>
+                <button class="seg-item" data-rate="8">8000 Hz</button>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="sub-heading" data-i18n="winLockTitle">Bloquear atalhos durante o jogo (WinLock)</div>
+            <div class="check-stack">
+              <label class="check-line"><input type="checkbox" id="wlWin" /><span data-i18n="wlWin">Tecla Windows</span></label>
+              <label class="check-line"><input type="checkbox" id="wlShiftTab" /><span data-i18n="wlShiftTab">Shift + Tab</span></label>
+              <label class="check-line"><input type="checkbox" id="wlAltTab" /><span data-i18n="wlAltTab">Alt + Tab</span></label>
+              <label class="check-line"><input type="checkbox" id="wlAltF4" /><span data-i18n="wlAltF4">Alt + F4</span></label>
+              <label class="check-line" id="row6Key"><input type="checkbox" id="chk6Key" /><span data-i18n="rolloverTitle">Modo 6-Key Rollover (desmarcado = N-Key, recomendado)</span></label>
+            </div>
+
+            <div class="action-row">
+              <button class="btn btn-primary" id="btnApplyPerf" data-i18n="btnSavePerf">Salvar ajustes</button>
+            </div>
+          </section>
+
+          <section class="box">
+            <div class="box-title" data-i18n="aboutTitle">Sobre o Teclado</div>
+            <dl class="kv" id="hwInfoList"></dl>
+
+            <details class="tech-details">
+              <summary data-i18n="techSummary">Detalhes técnicos e firmware</summary>
+              <div class="tech-body">
+                <dl class="kv kv-compact" id="techInfoList"></dl>
+                <div class="sub-heading" data-i18n="capsTitle">Recursos do firmware</div>
+                <div class="cap-list" id="capGrid"></div>
+                <div class="sub-heading" data-i18n="switchesTitle">Switches compatíveis</div>
+                <div class="switch-list" id="switchChips"></div>
+              </div>
+            </details>
+          </section>
+        </div>
+      </main>
+
+      <!-- TAB 4: Language -->
+      <main class="panel" id="panel-language">
+        <section class="box lang-box">
+          <div class="box-title" data-i18n="langTitle">Idioma da Interface</div>
+          <p class="help-text" data-i18n="langDesc">Escolha o idioma exibido no aplicativo. A mudança acontece na hora e fica salva neste computador.</p>
+          <div class="lang-grid" id="langGrid"></div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast hidden" id="toast"></div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

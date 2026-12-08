@@ -1,0 +1,14 @@
+# Build outputs
+*.exe
+*.zip
+dist/
+
+# Reverse engineering raw captures & extracted third-party bundles
+capture_evidence.json
+deobfuscated/
+extracted/
+
+# Local logs & OS files
+*.log
+.DS_Store
+Thumbs.db

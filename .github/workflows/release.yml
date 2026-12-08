@@ -1,0 +1,102 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versão da release (ex: v1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Publish Windows Release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: aulawin-go/go.mod
+
+      - name: Resolve version metadata
+        id: meta
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $ver = "${{ inputs.version }}".Trim()
+          } else {
+            $ver = "${{ github.ref_name }}".Trim()
+          }
+          if (-not $ver.StartsWith("v")) {
+            $ver = "v$ver"
+          }
+          $isPre = if ($ver -match "-") { "true" } else { "false" }
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "prerelease=$isPre" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Building release $ver (prerelease=$isPre)"
+
+      - name: Run tests
+        working-directory: aulawin-go
+        shell: pwsh
+        run: go test -v ./...
+
+      - name: Build Windows binaries and archives
+        working-directory: aulawin-go
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          CGO_ENABLED: '0'
+          GOOS: windows
+        run: |
+          $dist = Join-Path (Resolve-Path ..) "dist"
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+
+          foreach ($arch in @("amd64", "arm64")) {
+            $env:GOARCH = $arch
+            $stage = Join-Path $dist "stage-$arch"
+            New-Item -ItemType Directory -Force -Path $stage | Out-Null
+
+            $exePath = Join-Path $stage "aulawin.exe"
+            go build -trimpath -ldflags="-s -w -X main.Version=$env:VERSION" -o $exePath .
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+            Copy-Item "README.md" -Destination $stage
+
+            if ($arch -eq "amd64") {
+              Copy-Item $exePath -Destination (Join-Path $dist "aulawin-$env:VERSION-windows-amd64.exe")
+            }
+
+            $zipPath = Join-Path $dist "aulawin-$env:VERSION-windows-$arch.zip"
+            Compress-Archive -Path "$stage\*" -DestinationPath $zipPath -Force
+            Remove-Item -Recurse -Force $stage
+          }
+
+          $checksums = Get-ChildItem -Path $dist -File | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)"
+          }
+          $checksums | Set-Content -Path (Join-Path $dist "SHA256SUMS.txt") -Encoding ascii
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.version }}
+          name: AULA WIN ${{ steps.meta.outputs.version }}
+          prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
+          generate_release_notes: true
+          files: |
+            dist/aulawin-*.exe
+            dist/aulawin-*.zip
+            dist/SHA256SUMS.txt
